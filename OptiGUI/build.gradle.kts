@@ -4,13 +4,18 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.dokka)
     alias(libs.plugins.moddev)
+    alias(libs.plugins.mod.publish)
 }
 
 base {
     archivesName = "optigui"
 }
 
-version = libs.versions.optigui.get()
+val javaVersion = sc.properties["java"]
+val neoForgeVersion = sc.properties["neoforge"]
+val kotlinForForgeVersion = sc.properties["kotlinforforge"]
+
+version = "${libs.versions.optigui.get()}+neoforge.${sc.current.project}"
 group = "opekope2.optigui"
 
 repositories {
@@ -22,7 +27,9 @@ repositories {
 }
 
 neoForge {
-    version = libs.versions.neoforge.get()
+    version = neoForgeVersion
+    accessTransformers.files.setFrom(rootProject.file("OptiGUI/src/main/resources/META-INF/accesstransformer.cfg"))
+    validateAccessTransformers = true
 
     runs {
         register("client") {
@@ -39,12 +46,16 @@ neoForge {
 }
 
 dependencies {
-    implementation(libs.kotlinforforge)
+    implementation(libs.kotlinforforge) { version { require(kotlinForForgeVersion) } }
 
     implementation(libs.apache.commons.text)
     jarJar(libs.apache.commons.text)
     implementation(libs.ini4j)
     jarJar(libs.ini4j)
+    if (sc.current.parsed < "1.21.9") {
+        "additionalRuntimeClasspath"(libs.apache.commons.text)
+        "additionalRuntimeClasspath"(libs.ini4j)
+    }
 
     testImplementation(kotlin("test"))
 
@@ -53,9 +64,37 @@ dependencies {
     }
 }
 
-tasks {
-    val javaVersion = libs.versions.java.get()
+publishMods {
+    val modVersion = libs.versions.optigui.get()
+    val publishVersions = sc.properties["publish_versions"]
+    val modrinthToken = providers.environmentVariable("MODRINTH_TOKEN").filter { it.isNotBlank() }
+    val curseforgeToken = providers.environmentVariable("CURSEFORGE_TOKEN").filter { it.isNotBlank() }
 
+    file = tasks.jar.flatMap { it.archiveFile }
+    displayName = "OptiGUI ${project.version}"
+    changelog = providers.environmentVariable("CHANGELOG").filter { it.isNotBlank() }.orElse(displayName)
+    type = if ("alpha" in modVersion) ALPHA else if ("beta" in modVersion) BETA else STABLE
+    modLoaders.add("neoforge")
+    dryRun = !modrinthToken.isPresent || !curseforgeToken.isPresent
+
+    modrinth {
+        projectId = providers.gradleProperty("publish.modrinth")
+        accessToken = modrinthToken
+        minecraftVersionList(publishVersions)
+        environment = CLIENT_ONLY
+        requires("kotlin-for-forge")
+    }
+    curseforge {
+        projectId = providers.gradleProperty("publish.curseforge")
+        accessToken = curseforgeToken
+        type = STABLE
+        minecraftVersionList(publishVersions)
+        client = true
+        requires("kotlin-for-forge")
+    }
+}
+
+tasks {
     withType<JavaCompile> {
         options.encoding = "UTF-8"
         sourceCompatibility = javaVersion
@@ -75,15 +114,17 @@ tasks {
     }
 
     processResources {
-        filesMatching("META-INF/neoforge.mods.toml") {
-            expand(
-                mutableMapOf(
-                    "version" to version as String,
-                    "minecraft" to libs.versions.minecraft.get(),
-                    "neoforge" to libs.versions.neoforge.get(),
-                    "kotlinforforge" to libs.versions.kotlinforforge.get()
-                )
-            )
+        val replacements = mapOf(
+            "version" to project.version.toString(),
+            "java" to javaVersion,
+            "minecraft" to sc.properties["minecraft_range"],
+            "neoforge" to sc.properties["neoforge_min"],
+            "kotlinforforge" to kotlinForForgeVersion
+        )
+        inputs.properties(replacements)
+
+        filesMatching(listOf("META-INF/neoforge.mods.toml", "optigui.mixins.json")) {
+            expand(replacements)
         }
     }
 

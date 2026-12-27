@@ -16,7 +16,10 @@ public abstract class BookEditScreenMixin {
     @Shadow
     public abstract int getNumPages();
 
+    //? if >=26.1 {
     @Inject(method = "updatePageContent", at = @At("RETURN"))
+    //?} else
+    //@Inject(method = "clearDisplayCacheAfterPageChange", at = @At("RETURN"))
     private void setPageMixin(CallbackInfo ci) {
         InteractionHandler.tryUpdateBookProperties(currentPage + 1, getNumPages());
     }

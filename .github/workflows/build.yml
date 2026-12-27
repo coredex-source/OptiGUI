@@ -13,7 +13,9 @@ jobs:
       - name: JDK setup
         uses: actions/setup-java@v5
         with:
-          java-version: 25
+          java-version: |
+            21
+            25
           distribution: temurin
       - name: Gradle setup
         uses: gradle/actions/setup-gradle@v5
@@ -23,5 +25,5 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: OptiGUI
-          path: OptiGUI/build/libs/*.jar
+          path: OptiGUI/versions/*/build/libs/*.jar
           if-no-files-found: error

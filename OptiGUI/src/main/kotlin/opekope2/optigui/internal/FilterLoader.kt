@@ -1,10 +1,16 @@
 package opekope2.optigui.internal
 
+//? if >=26.1
 import net.minecraft.resources.Identifier
 import net.minecraft.server.packs.resources.ResourceManager
 import net.minecraft.server.packs.resources.PreparableReloadListener
 import net.neoforged.bus.api.IEventBus
+//? if >=26.1 {
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent
+//?} else {
+/*import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent
+import net.minecraft.util.profiling.ProfilerFiller
+*///?}
 import opekope2.optigui.filter.ConjunctionFilter
 import opekope2.optigui.filter.IFilter
 import opekope2.optigui.filter.PostProcessorFilter
@@ -16,6 +22,7 @@ import opekope2.optigui.registry.FilterLoaderRegistry
 import opekope2.optigui.registry.LoadSelectorRegistry
 import opekope2.optigui.registry.SelectorRegistry
 import opekope2.optigui.resource.IRawFilterData
+//? if >=26.1
 import opekope2.optigui.util.MOD_ID
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -26,21 +33,43 @@ import java.util.concurrent.Executor
 internal object FilterLoader : PreparableReloadListener {
     private val LOGGER = LoggerFactory.getLogger("OptiGUI/FilterLoader")
 
+    //? if >=26.1
     private val ID: Identifier = Identifier.fromNamespaceAndPath(MOD_ID, "filter_loader")
 
+    //? if >=26.1 {
     override fun reload(
         store: PreparableReloadListener.SharedState,
         prepareExecutor: Executor,
         reloadSynchronizer: PreparableReloadListener.PreparationBarrier,
         applyExecutor: Executor
+    ): CompletableFuture<Void> = reload(store.resourceManager(), prepareExecutor, reloadSynchronizer, applyExecutor)
+    //?} else {
+    /*override fun reload(
+        reloadSynchronizer: PreparableReloadListener.PreparationBarrier,
+        manager: ResourceManager,
+        prepareProfiler: ProfilerFiller,
+        applyProfiler: ProfilerFiller,
+        prepareExecutor: Executor,
+        applyExecutor: Executor
+    ): CompletableFuture<Void> = reload(manager, prepareExecutor, reloadSynchronizer, applyExecutor)
+    *///?}
+
+    private fun reload(
+        manager: ResourceManager,
+        prepareExecutor: Executor,
+        reloadSynchronizer: PreparableReloadListener.PreparationBarrier,
+        applyExecutor: Executor
     ): CompletableFuture<Void> {
-        return CompletableFuture.supplyAsync({ loadRawFilters(store.resourceManager(), LOGGER) }, prepareExecutor)
+        return CompletableFuture.supplyAsync({ loadRawFilters(manager, LOGGER) }, prepareExecutor)
             .thenCompose(reloadSynchronizer::wait)
-            .thenAcceptAsync({ loadFilters(store.resourceManager(), it, LOGGER) }, applyExecutor)
+            .thenAcceptAsync({ loadFilters(manager, it, LOGGER) }, applyExecutor)
     }
 
     fun initialize(modEventBus: IEventBus) {
+        //? if >=26.1 {
         modEventBus.addListener(AddClientReloadListenersEvent::class.java) { it.addListener(ID, FilterLoader) }
+        //?} else
+        //modEventBus.addListener(RegisterClientReloadListenersEvent::class.java) { it.registerReloadListener(FilterLoader) }
     }
 
     private fun loadRawFilters(manager: ResourceManager, logger: Logger) =

@@ -1,6 +1,6 @@
 # OptiGUI
 
-> This branch is an unofficial NeoForge port of OptiGUI 2.3 for Minecraft 26.3. For Fabric, use the [official OptiGUI](https://github.com/opekope2/OptiGUI).
+> This branch is an unofficial NeoForge port of OptiGUI 2.3 for Minecraft 1.21.1, 26.1.x, 26.2, 26.3, and 26.4.x. For Fabric, use the [official OptiGUI](https://github.com/opekope2/OptiGUI).
 > This will not be updated once OptiGUI 3 is released by opekope2 as OptiGUI 3 will have support for NeoForge.
 
 [![GitHub Release](https://img.shields.io/github/v/release/opekope2/OptiGUI?include_prereleases&style=flat&logo=github&label=Download%20form%20GitHub)](https://github.com/opekope2/OptiGUI/releases)
@@ -19,7 +19,7 @@ Other mods' developers can add their custom containers and customization options
 ## How to use it
 
 1. Download and install [NeoForge](https://neoforged.net)
-2. Download this mod
+2. Download this mod for your Minecraft version
 3. Download [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) as well
 4. Put both mods in your mods folder
 

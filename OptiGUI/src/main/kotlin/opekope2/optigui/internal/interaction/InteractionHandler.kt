@@ -1,5 +1,7 @@
 package opekope2.optigui.internal.interaction
 
+//? if <26.2
+//import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.*
 import net.minecraft.resources.Identifier
@@ -54,7 +56,12 @@ internal object InteractionHandler : IBeforeInteractionBeginCallback {
         if (!world.isClientSide) return
 
         val entity = event.target
+        //? if >=26.2 {
         val hitResult = EntityHitResult(entity, entity.position().add(event.location))
+        //?} else {
+        /*val hitResult = (Minecraft.getInstance().hitResult as? EntityHitResult)?.takeIf { it.entity === entity }
+            ?: EntityHitResult(entity)
+        *///?}
         val container = entity.identifier
         Interaction.prepare(container, event.entity, world, event.hand, hitResult, null, entity)
     }

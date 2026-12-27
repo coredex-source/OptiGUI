@@ -31,7 +31,7 @@ side = "CLIENT"
 [[dependencies.optigui]]
 modId = "minecraft"
 type = "required"
-versionRange = "[$minecraft,)"
+versionRange = "$minecraft"
 ordering = "NONE"
 side = "CLIENT"
 
@@ -73,6 +73,8 @@ side = "CLIENT"
 "minecraft:pale_oak_chest_boat" = "minecraft:textures/gui/container/generic_54.png"
 "minecraft:spruce_chest_boat" = "minecraft:textures/gui/container/generic_54.png"
 "minecraft:warped_chest_boat" = "minecraft:textures/gui/container/generic_54.png"
+#? if <26.1
+#"minecraft:chest_boat" = "minecraft:textures/gui/container/generic_54.png"
 "minecraft:chest_minecart" = "minecraft:textures/gui/container/generic_54.png"
 "minecraft:crafter" = "minecraft:textures/gui/container/crafter.png"
 "minecraft:crafting_table" = "minecraft:textures/gui/container/crafting_table.png"

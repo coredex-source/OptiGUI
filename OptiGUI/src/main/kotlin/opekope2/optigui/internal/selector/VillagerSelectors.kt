@@ -1,11 +1,14 @@
 package opekope2.optigui.internal.selector
 
+//? if <26.1
+//import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.npc.villager.Villager
 import opekope2.optigui.filter.*
 import opekope2.optigui.interaction.Interaction
 import opekope2.optigui.internal.util.joinNotFound
 import opekope2.optigui.util.NumberOrRange
+//? if >=26.1
 import kotlin.jvm.optionals.getOrNull
 
 internal class VillagerProfessionSelector : AbstractListSelector<Pair<Identifier, NumberOrRange?>>() {
@@ -58,7 +61,10 @@ internal class VillagerProfessionSelector : AbstractListSelector<Pair<Identifier
     }
 
     private fun getVillagerProfession(interaction: Interaction) =
+        //? if >=26.1 {
         (interaction.data.entity as? Villager)?.villagerData?.profession?.unwrapKey()?.getOrNull()?.identifier()
+        //?} else
+        //(interaction.data.entity as? Villager)?.villagerData?.profession?.let(BuiltInRegistries.VILLAGER_PROFESSION::getKey)
 
     private fun getVillagerLevel(interaction: Interaction) =
         (interaction.data.entity as? Villager)?.villagerData?.level
@@ -78,5 +84,8 @@ internal class VillagerTypeSelector : AbstractListSelector<Identifier>() {
     )
 
     override fun transformInteraction(interaction: Interaction) =
+        //? if >=26.1 {
         (interaction.data.entity as? Villager)?.villagerData?.type?.unwrapKey()?.getOrNull()?.identifier()
+        //?} else
+        //(interaction.data.entity as? Villager)?.villagerData?.type?.let(BuiltInRegistries.VILLAGER_TYPE::getKey)
 }
