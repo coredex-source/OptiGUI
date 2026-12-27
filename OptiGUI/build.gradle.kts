@@ -67,15 +67,15 @@ dependencies {
 publishMods {
     val modVersion = libs.versions.optigui.get()
     val publishVersions = sc.properties["publish_versions"]
-    val modrinthToken = providers.environmentVariable("MODRINTH_TOKEN").filter { it.isNotBlank() }
-    val curseforgeToken = providers.environmentVariable("CURSEFORGE_TOKEN").filter { it.isNotBlank() }
+    val modrinthToken = providers.environmentVariable("MODRINTH_PUBLISH").filter { it.isNotBlank() }
+    val curseforgeToken = providers.environmentVariable("CURSEFORGE_PUBLISH").filter { it.isNotBlank() }
 
     file = tasks.jar.flatMap { it.archiveFile }
     displayName = "OptiGUI ${project.version}"
     changelog = providers.environmentVariable("CHANGELOG").filter { it.isNotBlank() }.orElse(displayName)
     type = if ("alpha" in modVersion) ALPHA else if ("beta" in modVersion) BETA else STABLE
     modLoaders.add("neoforge")
-    dryRun = !modrinthToken.isPresent || !curseforgeToken.isPresent
+    dryRun = providers.environmentVariable("DRY_RUN").map { it != "false" }.orElse(true)
 
     modrinth {
         projectId = providers.gradleProperty("publish.modrinth")
